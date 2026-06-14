@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COCKRODAIL PRO INJECTOR</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS RESET & VARIABLES */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Rajdhani', sans-serif;
+            user-select: none;
+        }
+
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-magenta: #ff0055;
+            --glass-bg: rgba(6, 12, 34, 0.65);
+            --glass-border: rgba(0, 243, 255, 0.2);
+            --bg-color: #030712;
+            --text-color: #ffffff;
+            --shadow-glow: 0 0 15px rgba(0, 243, 255, 0.4);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* VIDEO BACKGROUND SYSTEM */
+        #video-bg-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            display: none;
+            overflow: hidden;
+        }
+
+        #video-bg-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(3, 7, 18, 0.9), rgba(6, 12, 34, 0.8));
+            z-index: -1;
+            display: none;
+        }
+
+        /* BODY THEME STATES */
+        body.default-theme {
+            background: radial-gradient(circle at center, #0a1128 0%, #030712 100%);
+        }
+
+        body.video-theme #video-bg-container,
+        body.video-theme .video-overlay {
+            display: block;
+        }
+
+        /* HEADER / TITLE */
+        header {
+            text-align: center;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .main-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan);
+            margin-bottom: 5px;
+            animation: pulseGlow 2s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan); }
+            100% { text-shadow: 0 0 15px var(--neon-magenta), 0 0 30px var(--neon-magenta); }
+        }
+
+        /* THEME SWITCHER BUTTON */
+        .theme-toggle-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .theme-toggle-btn:hover {
+            background: var(--neon-cyan);
+            color: #000;
+            box-shadow: 0 0 20px var(--neon-cyan);
+            transform: scale(1.05);
+        }
+
+        /* MAIN LOGIN CARD */
+        .container {
+            width: 100%;
+            max-width: 420px;
+            margin: auto;
+            z-index: 2;
+        }
+
+        .login-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: var(--shadow-glow), inset 0 0 15px rgba(255,255,255,0.05);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .credits-box {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+        }
+
+        .dev-name {
+            font-size: 1.1rem;
+            color: #a5b4fc;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: #fff;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        /* BUTTONS STYLING */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .btn-login {
+            background: linear-gradient(90deg, #00f3ff, #0066ff);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(0, 243, 255, 0.4);
+        }
+
+        .btn-login:hover {
+            box-shadow: 0 0 25px var(--neon-cyan);
+            transform: translateY(-2px);
+        }
+
+        .btn-gen-panel {
+            background: transparent;
+            border: 1px solid var(--neon-magenta);
+            color: #ff0055;
+            margin-bottom: 0;
+            box-shadow: 0 0 10px rgba(255, 0, 85, 0.2);
+        }
+
+        .btn-gen-panel:hover {
+            background: var(--neon-magenta);
+            color: #fff;
+            box-shadow: 0 0 20px var(--neon-magenta);
+            transform: translateY(-2px);
+        }
+
+        /* NOTIFICATION / TOAST SYSTEM */
+        .toast-msg {
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            width: 90%;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+            z-index: 10;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+
+        .toast-msg.show {
+            top: 15px;
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+
+        .toast-error {
+            background: rgba(220, 38, 38, 0.95);
+            color: #fff;
+            border: 1px solid #ef4444;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
+        }
+
+        .toast-success-screen {
+            background: rgba(16, 185, 129, 0.95);
+            color: #fff;
+            border: 1px solid #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: successAnim 0.5s ease forwards;
+        }
+
+        @keyframes successAnim {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* POPUP SYSTEM (KEY GENERATOR) */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s ease;
+        }
+
+        .popup-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .popup-card {
+            background: rgba(10, 20, 50, 0.95);
+            border: 2px solid var(--neon-magenta);
+            box-shadow: 0 0 30px rgba(255, 0, 85, 0.4);
+            border-radius: 24px;
+            width: 90%;
+            max-width: 400px;
+            padding: 25px;
+            transform: translateY(30px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .popup-overlay.active .popup-card {
+            transform: translateY(0);
+        }
+
+        .popup-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: #ff0055;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(255, 0, 85, 0.5);
+            letter-spacing: 1px;
+        }
+
+        .popup-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: #aaa;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .popup-close:hover {
+            color: #fff;
+        }
+
+        /* GENERATED OUTPUT DATA LABELS */
+        .data-display-container {
+            display: none; /* Hidden until generated */
+            margin-top: 20px;
+            background: rgba(0,0,0,0.4);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .data-row {
+            margin-bottom: 12px;
+        }
+
+        .data-row label {
+            display: block;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .data-box {
+            display: flex;
+            align-items: center;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 8px 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .data-value {
+            flex-grow: 1;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            color: var(--neon-cyan);
+            word-break: break-all;
+        }
+
+        .btn-copy {
+            background: var(--neon-cyan);
+            color: #000;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: all 0.2s;
+        }
+
+        .btn-copy:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid #10b981;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .timer-value {
+            color: #f59e0b;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+        }
+
+        /* FOOTER BRANDING */
+        footer {
+            text-align: center;
+            margin-bottom: 15px;
+            width: 100%;
+            font-size: 0.85rem;
+            color: #64748b;
+            letter-spacing: 0.5px;
+            z-index: 2;
+        }
+
+        footer p {
+            margin-top: 4px;
+        }
+
+        /* SUCCESS FULL-SCREEN EMBED BLOCK */
+        .success-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #041a12;
+            border-radius: 24px;
+            z-index: 20;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .success-icon {
+            width: 70px;
+            height: 70px;
+            background: #10b981;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            color: #fff;
+            margin-bottom: 15px;
+            box-shadow: 0 0 20px #10b981;
+            animation: bounce 0.6s ease infinite alternate;
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-8px); }
+        }
+    </style>
+</head>
+<body class="default-theme">
+
+    <div id="video-bg-container">
+        <video id="bg-video" loop muted playsinline>
+            <source src="video.mp4" type="video/mp4">
+        </video>
+    </div>
+    <div class="video-overlay"></div>
+
+    <header>
+        <h1 class="main-title">COCKRODAIL PRO INJECTOR</h1>
+        <button class="theme-toggle-btn" id="themeBtn" onclick="toggleThemeSystem()">Theme 1: Default</button>
+    </header>
+
+    <div class="container">
+        <div class="login-card" id="mainLoginCard">
+            
+            <div class="toast-msg" id="cardToast"></div>
+
+            <div class="credits-box">
+                <div class="dev-name">Developer: Biswajit Rabha</div>
+            </div>
+
+            <div class="input-group">
+                <input type="text" id="loginUser" placeholder="Username" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <input type="password" id="loginPass" placeholder="Password">
+            </div>
+            <div class="input-group">
+                <input type="text" id="loginKey" placeholder="Key ID" autocomplete="off">
+            </div>
+
+            <button class="btn btn-login" onclick="processLoginAuthentication()">LOGIN</button>
+            <button class="btn btn-gen-panel" onclick="openKeyGeneratorPopup()">GENERATE USERNAME PASSWORD KEY ID</button>
+
+            <div class="success-overlay" id="loginSuccessScreen">
+                <div class="success-icon">✓</div>
+                <h2 style="font-family:'Orbitron'; color:#10b981; margin-bottom:10px; font-size:1.4rem;">ACCESS GRANTED</h2>
+                <p style="color:#a7f3d0; font-size:1.1rem; font-weight:700;">User + Pass + Key is correct</p>
+                <button class="btn-copy" style="margin-top: 20px; background:#10b981; color:#fff; padding:6px 15px;" onclick="resetLoginState()">Logout</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="popup-overlay" id="generatorPopup">
+        <div class="popup-card">
+            <span class="popup-close" onclick="closeKeyGeneratorPopup()">&times;</span>
+            <div class="popup-title">KEY GENERATOR</div>
+            
+            <button class="btn btn-login" id="mainGenBtn" onclick="triggerKeyGenerationLogic()">GENERATE NOW</button>
+            
+            <div id="genWarningNotice" style="color:#ff0055; text-align:center; font-weight:700; margin-top:10px; display:none;"></div>
+
+            <div class="data-display-container" id="generatorOutputBox">
+                
+                <div class="data-row">
+                    <label>USERNAME:</label>
+                    <div class="data-box">
+                        <span class="data-value" id="outUser">XXXXXX</span>
+                        <button class="btn-copy" onclick="copyToClipboard('outUser')">COPY</button>
+                    </div>
+                </div>
+
+                <div class="data-row">
+                    <label>PASSWORD:</label>
+                    <div class="data-box">
+                        <span class="data-value" id="outPass">XXXXXX</span>
+                        <button class="btn-copy" onclick="copyToClipboard('outPass')">COPY</button>
+                    </div>
+                </div>
+
+                <div class="data-row">
+                    <label>KEY ID:</label>
+                    <div class="data-box">
+                        <span class="data-value" id="outKey">XXXXXX</span>
+                        <button class="btn-copy" onclick="copyToClipboard('outKey')">COPY</button>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <div>
+                        <span style="font-size:0.8rem; color:#94a3b8; display:block; font-weight:700;">STATUS:</span>
+                        <span class="status-badge">ACTIVE</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="font-size:0.8rem; color:#94a3b8; display:block; font-weight:700;">EXPIRY:</span>
+                        <span class="timer-value" id="liveCountdown">00:00</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 Copyright By Biswajit Rabha</p>
+    </footer>
+
+    <script>
+        // Global variables for active intervals
+        let activeTimerInterval = null;
+
+        // Auto-run configuration on startup
+        window.addEventListener('DOMContentLoaded', () => {
+            initializeThemeConfigurations();
+            checkAndRestoreActiveKeySession();
+        });
+
+        /* ================= THEME CONTROL SYSTEM ================= */
+        function initializeThemeConfigurations() {
+            const savedTheme = localStorage.getItem('cockrodail_theme') || 'default';
+            const bodyElement = document.body;
+            const videoElement = document.getElementById('bg-video');
+            const themeButton = document.getElementById('themeBtn');
+
+            if (savedTheme === 'video') {
+                bodyElement.className = 'video-theme';
+                themeButton.innerText = "Theme 2: Video";
+                // Unmute audio as requested: "Audio/sound of video must work"
+                videoElement.muted = false; 
+                videoElement.play().catch(err => {
+                    console.log("Video auto-play audio requirements handled on interaction.");
+                });
+            } else {
+                bodyElement.className = 'default-theme';
+                themeButton.innerText = "Theme 1: Default";
+                videoElement.pause();
+            }
+        }
+
+        function toggleThemeSystem() {
+            const bodyElement = document.body;
+            const videoElement = document.getElementById('bg-video');
+            const themeButton = document.getElementById('themeBtn');
+
+            if (bodyElement.classList.contains('default-theme')) {
+                bodyElement.className = 'video-theme';
+                themeButton.innerText = "Theme 2: Video";
+                videoElement.muted = false;
+                videoElement.play().catch(() => {
+                    // Fallback to muted if browser heavily blocks first-click unmuted media
+                    videoElement.muted = true;
+                    videoElement.play();
+                });
+                localStorage.setItem('cockrodail_theme', 'video');
+            } else {
+                bodyElement.className = 'default-theme';
+                themeButton.innerText = "Theme 1: Default";
+                videoElement.pause();
+                localStorage.setItem('cockrodail_theme', 'default');
+            }
+        }
+
+        /* ================= TOAST NOTIFICATION HANDLER ================= */
+        function triggerToastAlert(message, type = 'error') {
+            const toast = document.getElementById('cardToast');
+            toast.innerText = message;
+            
+            // Apply targeted class styling
+            toast.className = 'toast-msg'; 
+            if(type === 'error') {
+                toast.classList.add('toast-error');
+            }
+            
+            toast.classList.add('show');
+
+            // Automatically dismiss after 3 seconds smoothly
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        /* ================= POPUP ARCHITECTURE ================= */
+        function openKeyGeneratorPopup() {
+            document.getElementById('generatorPopup').classList.add('active');
+            evaluateGeneratorInterfaceStatus();
+        }
+
+        function closeKeyGeneratorPopup() {
+            document.getElementById('generatorPopup').classList.remove('active');
+        }
+
+        /* ================= CORE GENERATOR CRITERIA ================= */
+        const availableExpiryPool = [
+            30, 45, 60, 300, 600, 900, 1200, 1500, 1800, 2400, 2700, 3600, 7200, 18000, 36000, 86400
+        ]; // Map elements corresponding chronologically to prompt criteria seconds to 24 hours
+
+        function generateRandomString(length, prefixes = '') {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let outcome = prefixes;
+            for (let i = 0; i < length; i++) {
+                outcome += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return outcome;
+        }
+
+        function triggerKeyGenerationLogic() {
+            // Protection System Check
+            const existingSession = localStorage.getItem('active_session');
+            if (existingSession) {
+                const sessionData = JSON.parse(existingSession);
+                if (Date.now() < sessionData.expiryTimestamp) {
+                    return; // Intercepted by security protection UI blocks
+                }
+            }
+
+            // Generate Randomized Values
+            const finalUsername = generateRandomString(6, 'CK_');
+            const finalPassword = generateRandomString(8);
+            const finalKeyID = generateRandomString(12, 'KEY_');
+
+            // Select random validity option from architectural specifications
+            const chosenSeconds = availableExpiryPool[Math.floor(Math.random() * availableExpiryPool.length)];
+            const absoluteExpiryTimestamp = Date.now() + (chosenSeconds * 1000);
+
+            // Construct System Object
+            const sessionObject = {
+                username: finalUsername,
+                password: finalPassword,
+                keyID: finalKeyID,
+                expiryTimestamp: absoluteExpiryTimestamp
+            };
+
+            localStorage.setItem('active_session', JSON.stringify(sessionObject));
+            renderActiveSessionData(sessionObject);
+        }
+
+        function evaluateGeneratorInterfaceStatus() {
+            const existingSession = localStorage.getItem('active_session');
+            const mainGenBtn = document.getElementById('mainGenBtn');
+            const genWarningNotice = document.getElementById('genWarningNotice');
+            const generatorOutputBox = document.getElementById('generatorOutputBox');
+
+            if (existingSession) {
+                const sessionData = JSON.parse(existingSession);
+                if (Date.now() < sessionData.expiryTimestamp) {
+                    // Lock Actions & render existing configuration
+                    mainGenBtn.style.display = 'none';
+                    genWarningNotice.innerText = "Active key already exists";
+                    genWarningNotice.style.display = 'block';
+                    renderActiveSessionData(sessionData);
+                    return;
+                }
+            }
+
+            // Safe Default Configuration
+            mainGenBtn.style.display = 'block';
+            genWarningNotice.style.display = 'none';
+            generatorOutputBox.style.display = 'none';
+        }
+
+        function renderActiveSessionData(sessionData) {
+            document.getElementById('outUser').innerText = sessionData.username;
+            document.getElementById('outPass').innerText = sessionData.password;
+            document.getElementById('outKey').innerText = sessionData.keyID;
+            
+            document.getElementById('generatorOutputBox').style.display = 'block';
+            document.getElementById('mainGenBtn').style.display = 'none';
+
+            // Establish countdown tracker loops
+            if(activeTimerInterval) clearInterval(activeTimerInterval);
+            
+            executeTimerLoop(sessionData.expiryTimestamp);
+            activeTimerInterval = setInterval(() => {
+                executeTimerLoop(sessionData.expiryTimestamp);
+            }, 1000);
+        }
+
+        function executeTimerLoop(targetTimestamp) {
+            const remainingTime = targetTimestamp - Date.now();
+            const liveCountdown = document.getElementById('liveCountdown');
+
+            if (remainingTime <= 0) {
+                clearInterval(activeTimerInterval);
+                localStorage.removeItem('active_session');
+                liveCountdown.innerText = "EXPIRED";
+                evaluateGeneratorInterfaceStatus();
+                return;
+            }
+
+            // Mathematical calculation variables for formatted tracking output
+            const overallSeconds = Math.floor(remainingTime / 1000);
+            const absoluteHours = Math.floor(overallSeconds / 3600);
+            const absoluteMinutes = Math.floor((overallSeconds % 3600) / 60);
+            const absoluteSeconds = overallSeconds % 60;
+
+            let timeFormatString = "";
+            if (absoluteHours > 0) {
+                timeFormatString += (absoluteHours < 10 ? '0' : '') + absoluteHours + ":";
+            }
+            timeFormatString += (absoluteMinutes < 10 ? '0' : '') + absoluteMinutes + ":";
+            timeFormatString += (absoluteSeconds < 10 ? '0' : '') + absoluteSeconds;
+
+            liveCountdown.innerText = timeFormatString;
+        }
+
+        function checkAndRestoreActiveKeySession() {
+            const existingSession = localStorage.getItem('active_session');
+            if (existingSession) {
+                const sessionData = JSON.parse(existingSession);
+                if (Date.now() < sessionData.expiryTimestamp) {
+                    if(activeTimerInterval) clearInterval(activeTimerInterval);
+                    activeTimerInterval = setInterval(() => {
+                        executeTimerLoop(sessionData.expiryTimestamp);
+                    }, 1000);
+                } else {
+                    localStorage.removeItem('active_session');
+                }
+            }
+        }
+
+        /* ================= UTILITY FEATURES ================= */
+        function copyToClipboard(elementId) {
+            const targetText = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(targetText).then(() => {
+                alert("Copied: " + targetText);
+            }).catch(() => {
+                // Secondary fallback mechanism
+                const temporaryArea = document.createElement("textarea");
+                temporaryArea.value = targetText;
+                document.body.appendChild(temporaryArea);
+                temporaryArea.select();
+                document.execCommand("copy");
+                document.body.removeChild(temporaryArea);
+                alert("Copied: " + targetText);
+            });
+        }
+
+        /* ================= AUTHENTICATION HANDLER ================= */
+        function processLoginAuthentication() {
+            const inputUser = document.getElementById('loginUser').value.trim();
+            const inputPass = document.getElementById('loginPass').value.trim();
+            const inputKey = document.getElementById('loginKey').value.trim();
+
+            // Field Validation Checkpoints
+            if (!inputUser) {
+                triggerToastAlert("Please enter username", 'error');
+                return;
+            }
+            if (!inputPass) {
+                triggerToastAlert("Please enter password", 'error');
+                return;
+            }
+            if (!inputKey) {
+                triggerToastAlert("Please enter key ID", 'error');
+                return;
+            }
+
+            // Session Verification Logic
+            const storedSession = localStorage.getItem('active_session');
+            
+            if (!storedSession) {
+                triggerToastAlert("User + Pass + Key ID is incorrect", 'error');
+                return;
+            }
+
+            const currentSession = JSON.parse(storedSession);
+
+            // Expiry Checkpoint
+            if (Date.now() >= currentSession.expiryTimestamp) {
+                triggerToastAlert("Key Expired", 'error');
+                return;
+            }
+
+            // String Exact Match Verification
+            if (inputUser === currentSession.username && 
+                inputPass === currentSession.password && 
+                inputKey === currentSession.keyID) {
+                
+                // Show clean visual dynamic container overlay update smoothly
+                const successOverlay = document.getElementById('loginSuccessScreen');
+                successOverlay.style.display = 'flex';
+                
+            } else {
+                triggerToastAlert("User + Pass + Key ID is incorrect", 'error');
+            }
+        }
+
+        function resetLoginState() {
+            document.getElementById('loginSuccessScreen').style.display = 'none';
+            document.getElementById('loginUser').value = '';
+            document.getElementById('loginPass').value = '';
+            document.getElementById('loginKey').value = '';
+        }
+    </script>
+</body>
+</html>
